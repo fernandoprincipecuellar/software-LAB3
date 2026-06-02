@@ -1,0 +1,248 @@
+@model RetailPMV.ViewModels.ReportesViewModel
+
+<div class="container-fluid">
+    <div class="row g-2 mb-2 kpi-row">
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-1 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Total ventas</div>
+                    <div class="h4 fw-bold">@Model.Kpi.TotalVentasCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-2 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Ingresos</div>
+                    <div class="h5 fw-bold">@Model.Kpi.TotalIngresos.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-3 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Promedio diario</div>
+                    <div class="h5 fw-bold">@Model.Kpi.AvgDailySales.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-4 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Productos (total)</div>
+                    <div class="h4 fw-bold">@Model.Kpi.TotalProductos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-5 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Stock normal</div>
+                    <div class="h5 fw-bold">@Model.Kpi.ProductosNormalesCount</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="card kpi-card kpi-6 text-white shadow-sm">
+                <div class="card-body text-center py-2">
+                    <div class="small">Stock bajo / crítico</div>
+                    <div class="h5 fw-bold">@Model.Kpi.ProductosBajoCount / @Model.Kpi.ProductosCriticosCount</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm chart-card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Top 10 Productos (rango seleccionado)</h5>
+                    <canvas id="topProductsChartReport" class="chart-canvas"></canvas>
+                    <hr />
+                    <div class="top-table-wrapper mt-2">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Producto</th>
+                                    <th>Unidades</th>
+                                    <th>% participación</th>
+                                    <th>Ingresos</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.TopProducts.Count(); i++)
+                                {
+                                    var p = Model.TopProducts.ElementAt(i);
+                                    <tr>
+                                        <td>@(i+1)</td>
+                                        <td>@p.NombreProducto</td>
+                                        <td><strong>@p.TotalUnidadesVendidas</strong></td>
+                                        <td>@p.PercentParticipation.ToString("F2") %</td>
+                                        <td>@p.TotalIngresos.ToString("C")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm inventory-card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Estado de Inventario</h5>
+                    <div class="inventory-list-wrapper mt-2 list-group list-group-flush">
+                        @foreach (var i in Model.InventoryStatus)
+                        {
+                            var denom = Math.Max(1, i.StockMinimo * 2);
+                            var percentage = (int)Math.Round(((double)i.StockActual / denom) * 100);
+                            string progressClass = i.Estado == "Normal" ? "bg-success" : (i.Estado == "Bajo" ? "bg-warning" : "bg-danger");
+                            string badgeClass = i.Estado == "Normal" ? "badge bg-success" : (i.Estado == "Bajo" ? "badge bg-warning text-dark" : "badge bg-danger");
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="fw-semibold">@i.Nombre</div>
+                                    <div>
+                                        <span class="me-2"><strong>@i.StockActual</strong> / @i.StockMinimo</span>
+                                        <span class="@badgeClass">@i.Estado</span>
+                                    </div>
+                                </div>
+                                <div class="progress mt-2" style="height:10px;">
+                                    <div class="progress-bar @progressClass" role="progressbar" style="width:@Math.Clamp(percentage,0,100)%" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prominent comparatives row -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Ventas - Día</div>
+                        <div class="h3 fw-bold">@Model.DailyComparative.VentasActual.ToString("C")</div>
+                        <div class="text-muted">Anterior: @Model.DailyComparative.VentasAnterior.ToString("C")</div>
+                    </div>
+                    <div>
+                        @{
+                            var pct = Math.Round(Model.DailyComparative.VariacionPercent, 2);
+                            bool up = pct >= 0;
+                            var badgeClassDaily = up ? "badge bg-success fs-5 p-3" : "badge bg-danger fs-5 p-3";
+                            var arrowDaily = up ? "▲" : "▼";
+                        }
+                        <div class="text-end">
+                            <span class="@badgeClassDaily">@arrowDaily @Math.Abs(pct).ToString("F2")% </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="small text-muted">Ventas - Mes</div>
+                        <div class="h3 fw-bold">@Model.MonthlyComparative.VentasActual.ToString("C")</div>
+                        <div class="text-muted">Anterior: @Model.MonthlyComparative.VentasAnterior.ToString("C")</div>
+                    </div>
+                    <div>
+                        @{
+                            var pctm = Math.Round(Model.MonthlyComparative.VariacionPercent, 2);
+                            bool upm = pctm >= 0;
+                            var badgeClassMonth = upm ? "badge bg-success fs-5 p-3" : "badge bg-danger fs-5 p-3";
+                            var arrowMonth = upm ? "▲" : "▼";
+                        }
+                        <div class="text-end">
+                            <span class="@badgeClassMonth">@arrowMonth @Math.Abs(pctm).ToString("F2")% </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-2">
+        <div class="col-md-4">
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h6>Ventas - Día</h6>
+                    <h3>@Model.DailyComparative.VentasActual.ToString("C")</h3>
+                    <p>Anterior: @Model.DailyComparative.VentasAnterior.ToString("C") - 
+                        @if (Model.DailyComparative.VentasActual >= Model.DailyComparative.VentasAnterior) {
+                            <span class="text-success">▲ @Model.DailyComparative.VariacionPercent.ToString("F2")% </span>
+                        } else {
+                            <span class="text-danger">▼ @Model.DailyComparative.VariacionPercent.ToString("F2")% </span>
+                        }
+                    </p>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <h6>Ventas - Mes</h6>
+                    <h3>@Model.MonthlyComparative.VentasActual.ToString("C")</h3>
+                    <p>Anterior: @Model.MonthlyComparative.VentasAnterior.ToString("C") - 
+                        @if (Model.MonthlyComparative.VentasActual >= Model.MonthlyComparative.VentasAnterior) {
+                            <span class="text-success">▲ @Model.MonthlyComparative.VariacionPercent.ToString("F2")% </span>
+                        } else {
+                            <span class="text-danger">▼ @Model.MonthlyComparative.VariacionPercent.ToString("F2")% </span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <canvas id="trendChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var trendData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TrendPoints));
+        var topProducts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.TopProducts));
+
+        // trend chart
+        (function(){
+            var labels = trendData.map(x => new Date(x.Fecha).toLocaleDateString());
+            var data = trendData.map(x => x.Total);
+            var ctx = document.getElementById('trendChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Ventas',
+                        data: data,
+                        borderColor: 'rgba(54,162,235,1)',
+                        backgroundColor: 'rgba(54,162,235,0.2)'
+                    }]
+                }
+            });
+        })();
+
+        // top products chart for reports
+        (function(){
+            var labels = topProducts.map(p => p.NombreProducto);
+            var data = topProducts.map(p => p.TotalUnidadesVendidas);
+            var ctx2 = document.getElementById('topProductsChartReport').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Unidades',
+                        data: data,
+                        backgroundColor: 'rgba(54,162,235,0.7)'
+                    }]
+                },
+                options: { responsive: true }
+            });
+        })();
+    </script>
+}

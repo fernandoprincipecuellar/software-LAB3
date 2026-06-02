@@ -1,0 +1,198 @@
+/* Estilos para Dashboard visualmente atractivo */
+.kpi-card {
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.kpi-card .kpi-icon {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 1.6rem;
+  opacity: 0.18;
+}
+.kpi-1 {
+  background: linear-gradient(
+    135deg,
+    #08306b 0%,
+    #2b7bb9 100%
+  ); /* Deep blue -> sky */
+}
+.kpi-2 {
+  background: linear-gradient(
+    135deg,
+    #085e55 0%,
+    #2bb7b9 100%
+  ); /* Deep teal -> mint */
+}
+.kpi-3 {
+  background: linear-gradient(
+    135deg,
+    #0f4c81 0%,
+    #3aa0d9 100%
+  ); /* Navy -> light blue */
+}
+.kpi-4 {
+  background: linear-gradient(
+    135deg,
+    #2b4c6f 0%,
+    #7ea0e0 100%
+  ); /* Slate -> soft blue */
+}
+.kpi-5 {
+  background: linear-gradient(
+    135deg,
+    #0b6e6f 0%,
+    #5cc5c6 100%
+  ); /* Teal shades */
+}
+.kpi-6 {
+  background: linear-gradient(
+    135deg,
+    #4b3b6b 0%,
+    #9a7edc 100%
+  ); /* Muted purple */
+}
+
+/* Table styles */
+.table td,
+.table th {
+  vertical-align: middle;
+}
+.top-badge {
+  font-weight: 600;
+}
+
+/* Inventory list */
+.list-group .mb-3 {
+  padding: 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ffffff, #fbfbff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+.list-group .d-flex > .text-muted {
+  font-weight: 600;
+}
+.progress {
+  background: #f1f3f5;
+}
+.progress .progress-bar {
+  height: 10px;
+  border-radius: 8px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .kpi-card .kpi-icon {
+    display: none;
+  }
+}
+
+/* Full layout: try to fit dashboard into viewport */
+html,
+body {
+  height: 100%;
+}
+.dashboard-wrapper {
+  height: calc(100vh - 56px); /* header ~56px */
+  display: flex;
+  flex-direction: column;
+}
+.dashboard-inner {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.dashboard-left {
+  flex: 1;
+  min-width: 0; /* allow flex children to shrink */
+}
+.dashboard-right {
+  width: 320px;
+  max-width: 38%;
+  min-width: 260px;
+}
+.chart-card,
+.inventory-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.chart-canvas {
+  width: 100%;
+  height: 220px;
+}
+.top-table-wrapper {
+  overflow: auto;
+  max-height: 160px;
+}
+.inventory-list-wrapper {
+  overflow: auto;
+  max-height: calc(100vh - 240px);
+  padding-right: 6px;
+}
+
+@media (max-width: 1200px) {
+  .dashboard-right {
+    width: 300px;
+  }
+  .chart-canvas {
+    height: 200px;
+  }
+}
+
+@media (max-width: 900px) {
+  .dashboard-inner {
+    flex-direction: column;
+  }
+  .dashboard-right {
+    width: 100%;
+  }
+  .chart-canvas {
+    height: 200px;
+  }
+}
+
+/* Compact KPI row and table for denser layout */
+.kpi-row {
+  margin-bottom: 6px;
+}
+.kpi-row .kpi-card .card-body {
+  padding: 6px 8px;
+}
+.kpi-card .small {
+  font-size: 0.78rem;
+}
+.kpi-card .h4,
+.kpi-card .h5 {
+  margin: 0;
+  font-size: 0.98rem;
+}
+.kpi-card {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+}
+.container-fluid {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.card-title {
+  font-size: 0.98rem;
+  margin-bottom: 6px;
+}
+.table-sm td,
+.table-sm th {
+  padding: 0.24rem 0.32rem;
+  font-size: 0.84rem;
+}
+.top-table-wrapper::-webkit-scrollbar,
+.inventory-list-wrapper::-webkit-scrollbar {
+  width: 8px;
+}
+.top-table-wrapper::-webkit-scrollbar-thumb,
+.inventory-list-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+}
